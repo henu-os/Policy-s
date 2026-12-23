@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+:root {
+  --henu-primary: #6d4aff;
+  --henu-on-primary: #ffffff;
+  --henu-text: #171329;
+  --henu-text-secondary: #5e5a6e;
+  --henu-bg: #ffffff;
+  --henu-surface: #f7f7fb;
+  --henu-sidebar: #ffffff;
+  --henu-border: #e8e6ef;
+  --henu-active-nav: #f0ecff;
+}
+
+html.dark {
+  --henu-primary: #9b85ff;
+  --henu-on-primary: #111114;
+  --henu-text: #f4f2fa;
+  --henu-text-secondary: #aaa7b5;
+  --henu-bg: #111114;
+  --henu-surface: #18181d;
+  --henu-sidebar: #151519;
+  --henu-border: #303039;
+  --henu-active-nav: #29233d;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--henu-bg);
+  color: var(--henu-text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Semantic Theme Utilities */
+.henu-bg { background-color: var(--henu-bg); }
+.henu-surface { background-color: var(--henu-surface); }
+.henu-sidebar { background-color: var(--henu-sidebar); }
+.henu-text { color: var(--henu-text); }
+.henu-text-muted { color: var(--henu-text-secondary); }
+.henu-border { border-color: var(--henu-border); }
+.henu-primary-text { color: var(--henu-primary); }
+.henu-primary-bg { background-color: var(--henu-primary); color: var(--henu-on-primary); }
+.henu-primary-btn { background-color: var(--henu-primary); color: var(--henu-on-primary); }
+.henu-active-nav { background-color: var(--henu-active-nav); color: var(--henu-primary); }
+
+/* Accessible links & tables in policy reading area */
+.henu-prose a {
+  color: var(--henu-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.henu-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.875rem;
+}
+
+.henu-prose th,
+.henu-prose td {
+  border: 1px solid var(--henu-border);
+  padding: 0.625rem 0.875rem;
+  text-align: left;
+}
+
+.henu-prose th {
+  background-color: var(--henu-surface);
+  color: var(--henu-text);
+  font-weight: 600;
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #171329 !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+}

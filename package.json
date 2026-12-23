@@ -1,0 +1,37 @@
+{
+  "name": "henu-os-corporate-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HENU OS PRIVATE LIMITED — Enterprise Corporate Management, HR, Payroll, CLM & Governance Hub",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "npx tsx prisma/seed.ts",
+    "db:backup": "powershell -ExecutionPolicy Bypass -File scripts/backup-db.ps1"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.5.0",
+    "docx": "^9.19.0",
+    "lucide-react": "^0.487.0",
+    "next": "^15.2.4",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.17",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "prisma": "^6.5.0",
+    "tailwindcss": "^4.0.17",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,192 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// 1. IDENTITY, RBAC & SESSIONS
+// ==========================================
+
+model Role {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  name        String
+  description String
+  isSystem    Boolean          @default(true)
+  users       User[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now())
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  module      String
+  action      String
+  description String?
+  roles       RolePermission[]
+
+  @@unique([module, action])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id                  String                  @id @default(cuid())
+  email               String                  @unique
+  passwordHash        String
+  fullName            String
+  phone               String?
+  status              String                  @default("ACTIVE")
+  failedLoginAttempts Int                     @default(0)
+  lockedUntil         DateTime?
+  lastLoginIp         String?
+  mfaEnabled          Boolean                 @default(false)
+  mfaSecret           String?
+  roleId              String
+  role                Role                    @relation(fields: [roleId], references: [id])
+  sessions            Session[]
+  loginHistory        LoginHistory[]
+  resetTokens         PasswordResetToken[]
+  policyAcks          PolicyAcknowledgement[]
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  ipAddress String?
+  userAgent String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model LoginHistory {
+  id           String   @id @default(cuid())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email        String
+  ipAddress    String
+  userAgent    String?
+  status       String
+  isSuspicious Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+// ==========================================
+// 2. POLICIES, VERSIONS & ACKNOWLEDGEMENTS
+// ==========================================
+
+model PolicyDocument {
+  id                  String                  @id @default(cuid())
+  docCode             String                  @unique
+  title               String
+  categoryGroup       String                  @default("COMPANY") // COMPANY, EMPLOYEE, DEPARTMENT, CLIENT, SALES
+  category            String
+  version             String                  @default("1.0")
+  status              String                  @default("DRAFT") // DRAFT, REVIEW, LEGAL_REVIEW, APPROVED, PUBLISHED, SUPERSEDED, ARCHIVED
+  visibility          String                  @default("PRIVATE") // PUBLIC, PRIVATE
+  confidentiality     String                  @default("INTERNAL") // PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED
+  audience            String                  @default("All Employees")
+  departmentName      String?
+  employmentTypes     String?
+  ownerName           String                  @default("Siddharth Singh")
+  preparedBy          String                  @default("HR & Legal")
+  approvedBy          String?
+  legalReviewRequired Boolean                 @default(false)
+  legalClassification String                  @default("R") // M (Mandatory), C (Conditional), R (Recommended)
+  legalReviewStatus   String                  @default("NOT_REVIEWED") // NOT_REVIEWED, PENDING_LEGAL_REVIEW, LEGAL_COMMENTS_ADDED, LEGALLY_REVIEWED_BY_COUNSEL
+  legalReviewerName   String?
+  approvalRequired    Boolean                 @default(true)
+  requiresAck         Boolean                 @default(true)
+  effectiveDate       DateTime?
+  nextReviewDate      DateTime?
+  contentMarkdown     String
+  definitions         String?
+  clausesText         String?
+  responsibilities    String?
+  procedures          String?
+  exceptions          String?
+  disciplinary        String?
+  acknowledgementText String?
+  acknowledgements    PolicyAcknowledgement[]
+  versions            PolicyVersion[]
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+}
+
+model PolicyVersion {
+  id              String         @id @default(cuid())
+  policyId        String
+  policy          PolicyDocument @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  version         String
+  status          String
+  title           String
+  contentMarkdown String
+  metadataJson    String?
+  changedBy       String
+  changeNote      String?
+  createdAt       DateTime       @default(now())
+
+  @@index([policyId, createdAt])
+}
+
+model PolicyAcknowledgement {
+  id             String         @id @default(cuid())
+  policyId       String
+  policy         PolicyDocument @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  acknowledgedAt DateTime       @default(now())
+  ipAddress      String?
+
+  @@unique([policyId, userId])
+}
+
+// ==========================================
+// 3. AUDIT LOG
+// ==========================================
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  actorEmail  String
+  actorRole   String
+  action      String
+  resource    String
+  resourceId  String?
+  detailsJson String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([resource, createdAt])
+}
