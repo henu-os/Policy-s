@@ -16,9 +16,9 @@ export default async function PublicPortalPage({
     where: {
       status: "PUBLISHED",
       visibility: "PUBLIC",
-      categoryGroup: { in: ["Company & Legal", "Service Policies"] },
+      OR: [{ docCode: { startsWith: "PUB-" } }, { docCode: { startsWith: "CP-" } }],
     },
-    orderBy: [{ docCode: "asc" }],
+    orderBy: [{ categoryGroup: "asc" }, { docCode: "asc" }],
   });
 
   return (

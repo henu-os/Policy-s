@@ -525,6 +525,18 @@ export function PolicyPortalReader({
 
                 <div className="mt-4 flex flex-wrap gap-6 text-xs henu-text-muted">
                   <div>
+                    <div className="font-semibold henu-text">Effective Date</div>
+                    <div>
+                      {activePolicy.effectiveDate
+                        ? new Date(activePolicy.effectiveDate).toLocaleDateString()
+                        : "Upon Publication"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-semibold henu-text">Last Updated</div>
+                    <div>{new Date(activePolicy.updatedAt).toLocaleDateString()}</div>
+                  </div>
+                  <div>
                     <div className="font-semibold henu-text">Department</div>
                     <div>{activePolicy.departmentName || "All Departments"}</div>
                   </div>
@@ -640,6 +652,35 @@ export function PolicyPortalReader({
                   </section>
                 ))}
               </article>
+
+              {/* Related Policies Cross-References */}
+              {(() => {
+                const related = policies
+                  .filter(
+                    (p) =>
+                      p.id !== activePolicy.id &&
+                      (p.categoryGroup === activePolicy.categoryGroup ||
+                        activePolicy.contentMarkdown.includes(p.docCode))
+                  )
+                  .slice(0, 6);
+                if (related.length === 0) return null;
+                return (
+                  <div className="mt-10 rounded-2xl border henu-border henu-surface p-5 space-y-2.5 no-print">
+                    <div className="text-xs font-bold henu-text">Related Policies</div>
+                    <div className="flex flex-wrap gap-2">
+                      {related.map((rel) => (
+                        <Link
+                          key={rel.id}
+                          href={`${portalBase}?doc=${rel.id}`}
+                          className="rounded-lg border henu-border henu-bg px-3 py-1.5 text-[11px] font-semibold henu-primary-text hover:opacity-90"
+                        >
+                          {rel.docCode} · {rel.title}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Previous & Next Policy Navigation + Back to Top */}
               <div className="mt-14 pt-6 border-t henu-border space-y-4 no-print">
