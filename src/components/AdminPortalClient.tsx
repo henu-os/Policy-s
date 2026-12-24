@@ -27,7 +27,7 @@ import {
 const PORTAL_TARGETS = [
   { key: "PUBLIC", label: "Public Portal", group: "Company & Legal", vis: "PUBLIC" as const },
   { key: "SERVICE", label: "Public Service Policies", group: "Service Policies", vis: "PUBLIC" as const },
-  { key: "EMPLOYEE", label: "Employee Portal", group: "F. Conduct & Security", vis: "PRIVATE" as const },
+  { key: "EMPLOYEE", label: "HENU OS Team Portal", group: "F. Conduct & Security", vis: "PRIVATE" as const },
   { key: "DEPARTMENT", label: "Department Policies", group: "DEPARTMENT", vis: "PRIVATE" as const },
   { key: "CLIENT", label: "Client Portal", group: "CLIENT", vis: "PUBLIC" as const },
 ];

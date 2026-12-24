@@ -32,14 +32,14 @@ export const PORTAL_CONFIGS: Record<PortalKey, PortalConfig> = {
   },
   EMPLOYEE: {
     key: "EMPLOYEE",
-    name: "Employee Policy Portal",
-    subtitle: "Employee Handbook, Company Policies, Department Policies & Acknowledgements",
+    name: "HENU OS TEAM PORTAL",
+    subtitle: "Team Handbook, Company Policies, Department Policies & Acknowledgements",
     basePath: "/policies/employees",
     items: [
-      { id: "emp-handbook", label: "Employee Handbook", href: "/policies/employees?tab=handbook", sectionKey: "handbook" },
+      { id: "emp-handbook", label: "Team Handbook", href: "/policies/employees?tab=handbook", sectionKey: "handbook" },
       { id: "emp-company", label: "Company Policies", href: "/policies/employees?tab=company", sectionKey: "company" },
       { id: "emp-dept", label: "Department Policies", href: "/policies/employees?tab=department", sectionKey: "department" },
-      { id: "emp-applicable", label: "Employee Policies", href: "/policies/employees?tab=policies", sectionKey: "policies" },
+      { id: "emp-applicable", label: "HENU OS Team Policies", href: "/policies/employees?tab=policies", sectionKey: "policies" },
       { id: "emp-ack", label: "Acknowledgement History", href: "/policies/employees?tab=acknowledgements", sectionKey: "acknowledgements" },
     ],
   },
@@ -74,6 +74,7 @@ export function getPortalForRole(roleKey: string): PortalKey {
   switch (roleKey) {
     case "SUPER_ADMIN":
     case "ADMIN":
+    case "POLICY_ADMIN":
     case "HR_EXECUTIVE":
     case "BOARD_GOVERNANCE":
       return "ADMIN";

@@ -74,7 +74,7 @@ async function main() {
           status: existing.status,
           title: existing.title,
           contentMarkdown: existing.contentMarkdown,
-          changedBy: "admin@henuos.in",
+          changedBy: "policy-sync-script",
           changeNote: `Preserved v${existing.version} prior to Master Public Policy Expansion`,
         },
       });
@@ -146,7 +146,7 @@ async function main() {
           status: "PUBLISHED",
           title: created.title,
           contentMarkdown: created.contentMarkdown,
-          changedBy: "admin@henuos.in",
+          changedBy: "policy-sync-script",
           changeNote: "Initial detailed policy publication (pending external legal review)",
         },
       });

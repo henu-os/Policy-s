@@ -10,6 +10,7 @@ import { checkLoginRateLimit, verifyCsrfOrigin, verifyTotpCode } from "@/lib/sec
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
+  loginType: z.enum(["CLIENT", "TEAM"]).optional(),
   mfaCode: z.string().optional(),
 });
 
@@ -57,6 +58,35 @@ export async function POST(req: NextRequest) {
       });
       return Response.json(
         { ok: false, error: { code: "ACCOUNT_INACTIVE", message: "Account is suspended or inactive" } },
+        { status: 403 }
+      );
+    }
+
+    // Enforce separation between CLIENT LOGIN and HENU OS TEAM LOGIN
+    if (body.loginType === "CLIENT" && user.role.key !== "CLIENT") {
+      return Response.json(
+        {
+          ok: false,
+          error: {
+            code: "PORTAL_MISMATCH",
+            message: "Please use HENU OS TEAM LOGIN for team or administrator accounts.",
+          },
+        },
+        { status: 403 }
+      );
+    }
+    if (
+      body.loginType === "TEAM" &&
+      ["CLIENT", "PUBLIC_VIEWER"].includes(user.role.key)
+    ) {
+      return Response.json(
+        {
+          ok: false,
+          error: {
+            code: "PORTAL_MISMATCH",
+            message: "Please use CLIENT LOGIN for client accounts.",
+          },
+        },
         { status: 403 }
       );
     }

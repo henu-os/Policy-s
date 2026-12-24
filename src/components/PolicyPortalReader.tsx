@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ChevronRight,
   Download,
+  Headphones,
   Link2,
   LogIn,
   LogOut,
@@ -23,6 +24,7 @@ import { useRouter } from "next/navigation";
 import { ThemeSwitcher } from "@/components/ThemeProvider";
 import { AcknowledgeButton } from "@/components/AcknowledgeButton";
 import { HenuLogo } from "@/components/HenuLogo";
+import { SupportDeskModal } from "@/components/SupportDeskModal";
 
 export interface ReaderPolicyItem {
   id: string;
@@ -108,6 +110,7 @@ export function PolicyPortalReader({
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [fontSize, setFontSize] = useState<14 | 16 | 18>(16);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  const [supportOpen, setSupportOpen] = useState(false);
 
   const activeIndex = useMemo(() => {
     const idx = policies.findIndex((p) => p.id === selectedId);
@@ -247,7 +250,7 @@ export function PolicyPortalReader({
     portal === "PUBLIC"
       ? "Public Policies"
       : portal === "EMPLOYEE"
-      ? "Employee Policies"
+      ? "HENU OS TEAM"
       : "Client Terms & Conditions";
 
   const SidebarContent = (
@@ -340,7 +343,7 @@ export function PolicyPortalReader({
             <nav className="hidden md:flex items-center gap-1 ml-6">
               {[
                 { label: "Public Policies", href: "/policies/public", active: portal === "PUBLIC" },
-                { label: "Employee Policies", href: "/policies/employees", active: portal === "EMPLOYEE" },
+                { label: "HENU OS TEAM", href: "/policies/employees", active: portal === "EMPLOYEE" },
                 { label: "Client Terms & Conditions", href: "/policies/clients", active: portal === "CLIENT" },
               ].map((nav) => (
                 <Link
@@ -722,20 +725,42 @@ export function PolicyPortalReader({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs henu-text-muted pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs henu-text-muted pt-2">
                   <span>HENU OS PRIVATE LIMITED · https://www.henuos.in/</span>
-                  <button
-                    onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                    className="inline-flex items-center gap-1.5 rounded-xl border henu-border henu-surface px-3 py-1.5 text-xs font-semibold henu-text cursor-pointer"
-                  >
-                    <ArrowUp className="h-3.5 w-3.5" /> Back to top
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSupportOpen(true)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border henu-border henu-surface px-3 py-1.5 text-xs font-semibold henu-primary-text cursor-pointer"
+                    >
+                      <Headphones className="h-3.5 w-3.5" /> Official Support Desk
+                    </button>
+                    <button
+                      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                      className="inline-flex items-center gap-1.5 rounded-xl border henu-border henu-surface px-3 py-1.5 text-xs font-semibold henu-text cursor-pointer"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" /> Back to top
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           )}
         </main>
       </div>
+
+      <SupportDeskModal
+        open={supportOpen}
+        onClose={() => setSupportOpen(false)}
+        defaultPortal={
+          portal === "CLIENT"
+            ? "Client Portal"
+            : portal === "EMPLOYEE"
+            ? "HENU OS Team Portal"
+            : "Public Policies"
+        }
+        defaultIssue="Policy Content Issue"
+      />
     </div>
   );
 }

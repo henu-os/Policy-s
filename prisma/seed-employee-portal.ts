@@ -36,20 +36,6 @@ async function main() {
     }
   }
 
-  const internRole = await prisma.role.findUnique({ where: { key: "INTERN" } });
-  if (internRole) {
-    await prisma.user.upsert({
-      where: { email: "intern@henuos.in" },
-      update: {},
-      create: {
-        email: "intern@henuos.in",
-        fullName: "Neha Joshi (Intern)",
-        passwordHash: hashPassword("HenuOS@2026!"),
-        roleId: internRole.id,
-      },
-    });
-  }
-
   const ALL_WORKFORCE = "FULL_TIME,PART_TIME,FIXED_TERM,INTERN,FREELANCER,INDEPENDENT_CONTRACTOR";
   const PAYROLL_STAFF = "FULL_TIME,PART_TIME,FIXED_TERM";
   const FULL_TIME_ONLY = "FULL_TIME";

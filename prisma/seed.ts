@@ -11,7 +11,7 @@ function hashPassword(password: string): string {
 }
 
 async function main() {
-  console.log("Seeding clean HENU OS Policy & Terms database...");
+  console.log("Provisioning roles, permissions, and base policies...");
 
   const readPerm = await prisma.permission.upsert({
     where: { module_action: { module: "policies", action: "read" } },
@@ -27,8 +27,10 @@ async function main() {
   const roles = [
     { key: "PUBLIC_VIEWER", name: "Public Viewer", description: "Public policy reader", perms: [readPerm.id] },
     { key: "CLIENT", name: "Client", description: "Client policy reader", perms: [readPerm.id] },
-    { key: "EMPLOYEE", name: "Employee", description: "Employee policy reader", perms: [readPerm.id] },
-    { key: "ADMIN", name: "Admin Content Editor", description: "Policy content editor", perms: [readPerm.id, managePerm.id] },
+    { key: "TEAM_MEMBER", name: "HENU OS Team Member", description: "HENU OS Team policy reader", perms: [readPerm.id] },
+    { key: "EMPLOYEE", name: "HENU OS Team Member", description: "HENU OS Team policy reader", perms: [readPerm.id] },
+    { key: "POLICY_ADMIN", name: "Policy Administrator", description: "Policy content editor", perms: [readPerm.id, managePerm.id] },
+    { key: "ADMIN", name: "Administrator", description: "Policy content editor", perms: [readPerm.id, managePerm.id] },
     { key: "SUPER_ADMIN", name: "Super Admin", description: "Full policy editor", perms: [readPerm.id, managePerm.id] },
   ];
 
@@ -49,25 +51,31 @@ async function main() {
     }
   }
 
-  const pwHash = hashPassword("HenuOS@2026!");
-  const users = [
-    { email: "admin@henuos.in", fullName: "Policy Content Admin", roleKey: "ADMIN" },
-    { email: "dm.exec@henuos.in", fullName: "Priya Nair (Employee)", roleKey: "EMPLOYEE" },
-    { email: "client@acme-tech.in", fullName: "Rajesh Gupta (Client)", roleKey: "CLIENT" },
-    { email: "public@henuos.in", fullName: "Public Visitor", roleKey: "PUBLIC_VIEWER" },
+  // Optional environment-based initial provisioning (never hardcoded in source)
+  const provisionSpecs = [
+    { emailEnv: "PROVISION_SUPER_ADMIN_EMAIL", passEnv: "PROVISION_SUPER_ADMIN_PASSWORD", name: "Super Administrator", roleKey: "SUPER_ADMIN" },
+    { emailEnv: "PROVISION_ADMIN_EMAIL", passEnv: "PROVISION_ADMIN_PASSWORD", name: "Policy Administrator", roleKey: "POLICY_ADMIN" },
+    { emailEnv: "PROVISION_TEAM_EMAIL", passEnv: "PROVISION_TEAM_PASSWORD", name: "HENU OS Team Member", roleKey: "TEAM_MEMBER" },
+    { emailEnv: "PROVISION_CLIENT_EMAIL", passEnv: "PROVISION_CLIENT_PASSWORD", name: "Client Portal User", roleKey: "CLIENT" },
   ];
 
-  for (const u of users) {
-    await prisma.user.upsert({
-      where: { email: u.email },
-      update: { fullName: u.fullName },
-      create: {
-        email: u.email,
-        fullName: u.fullName,
-        passwordHash: pwHash,
-        roleId: roleMap.get(u.roleKey)!,
-      },
-    });
+  for (const spec of provisionSpecs) {
+    const email = process.env[spec.emailEnv]?.trim().toLowerCase();
+    const pass = process.env[spec.passEnv];
+    if (email && pass && pass.length >= 10) {
+      await prisma.user.upsert({
+        where: { email },
+        update: { passwordHash: hashPassword(pass), status: "ACTIVE", roleId: roleMap.get(spec.roleKey)! },
+        create: {
+          email,
+          fullName: spec.name,
+          passwordHash: hashPassword(pass),
+          roleId: roleMap.get(spec.roleKey)!,
+          status: "ACTIVE",
+        },
+      });
+      console.log(`Provisioned ${spec.roleKey} account from environment.`);
+    }
   }
 
   const groups = Object.keys(POLICY_CATEGORIES) as PolicyCategoryGroup[];
@@ -76,6 +84,7 @@ async function main() {
     for (let i = 0; i < cfg.items.length; i++) {
       const title = cfg.items[i];
       const docCode = `${cfg.prefix}-${String(i + 1).padStart(2, "0")}`;
+      const isPublic = group === "COMPANY" || group === "CLIENT";
       await prisma.policyDocument.upsert({
         where: { docCode },
         update: {},
@@ -83,17 +92,22 @@ async function main() {
           docCode,
           title,
           categoryGroup: group,
-          category: title,
+          category: cfg.label,
           version: "1.0",
           status: "PUBLISHED",
-          visibility: group === "CLIENT" ? "PUBLIC" : "PRIVATE",
-          contentMarkdown: `Official ${title} for HENU OS PRIVATE LIMITED (https://www.henuos.in/).`,
+          visibility: isPublic ? "PUBLIC" : "PRIVATE",
+          confidentiality: isPublic ? "PUBLIC" : "INTERNAL",
+          audience: isPublic ? "Public & Clients" : "HENU OS Team",
+          ownerName: "HENU OS Corporate Desk",
+          preparedBy: "HENU OS Policy Desk",
+          effectiveDate: new Date("2026-12-24"),
+          contentMarkdown: `${title} for HENU OS PRIVATE LIMITED (${cfg.label}).`,
         },
       });
     }
   }
 
-  console.log("Clean policy seed complete!");
+  console.log("Provisioning complete.");
 }
 
 main()
@@ -101,6 +115,4 @@ main()
     console.error(e);
     process.exit(1);
   })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+  .finally(() => prisma.$disconnect());
